@@ -35,6 +35,46 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
 
   <link rel="stylesheet" href="styles/style.css" />
+  <style>
+    .image-gallery-group {
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      margin-bottom: 2.5rem;
+      padding-bottom: 0.5rem;
+      scrollbar-width: thin;
+    }
+    .image-gallery-group::-webkit-scrollbar {
+      height: 6px;
+    }
+    .image-gallery-group::-webkit-scrollbar-thumb {
+      background-color: var(--md-sys-color-outline-variant, #c4c7c5);
+      border-radius: 10px;
+    }
+    .gallery-img-wrapper {
+      flex: 0 0 auto;
+      width: calc(20% - 1.6px);
+      min-width: 180px;
+      border-radius: 4px;
+      overflow: hidden;
+      background-color: var(--md-sys-color-surface-container-highest, #e3e3e3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gallery-img-wrapper:first-child {
+      border-radius: 20px 4px 4px 20px;
+    }
+    .gallery-img-wrapper:last-child {
+      border-radius: 4px 20px 20px 4px;
+    }
+    .gallery-img-wrapper img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
+  </style>
 </head>
 <body>
 
@@ -72,6 +112,15 @@
           </svg>
           GitHub
         </a>
+      </div>
+
+      <div class="image-gallery-group">
+        <div class="gallery-img-wrapper"><img src="images/1.png" alt="Скриншот 1" loading="lazy"></div>
+        <div class="gallery-img-wrapper"><img src="images/2.png" alt="Скриншот 2" loading="lazy"></div>
+        <div class="gallery-img-wrapper"><img src="images/3.png" alt="Скриншот 3" loading="lazy"></div>
+        <div class="gallery-img-wrapper"><img src="images/4.png" alt="Скриншот 4" loading="lazy"></div>
+        <div class="gallery-img-wrapper"><img src="images/5.png" alt="Скриншот 5" loading="lazy"></div>
+        <div class="gallery-img-wrapper"><img src="images/6.png" alt="Скриншот 6" loading="lazy"></div>
       </div>
 
       <div class="m3-group">
