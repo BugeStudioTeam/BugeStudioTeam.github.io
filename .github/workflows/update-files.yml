@@ -1,0 +1,91 @@
+name: Update Buge Files
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch latest release
+        id: rel
+        run: |
+          DATA=$(curl -s https://api.github.com/repos/BugeStudioTeam/Buge-Files/releases/latest)
+          TAG=$(echo "$DATA" | jq -r '.tag_name')
+          VER=$(echo "$TAG" | sed 's/^BugeFiles//; s/^v//')
+          APK_URL=$(echo "$DATA" | jq -r '.assets[] | select(.name | endswith(".apk")) | .browser_download_url' | head -n1)
+          if [ -z "$VER" ] || [ "$VER" = "null" ] || [ -z "$APK_URL" ] || [ "$APK_URL" = "null" ]; then
+            echo "error=no release data" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "apk_url=$APK_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Read current version
+        id: cur
+        run: |
+          VER=$(grep -oh 'Buge-Files/releases/download/[^/]*/app-release\.apk' files/index.html | head -n1 | sed 's|.*/download/||; s|/app-release\.apk||')
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Compare versions
+        id: cmp
+        run: |
+          if [ -n "${{ steps.rel.outputs.error }}" ]; then
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          elif [ "${{ steps.rel.outputs.version }}" != "${{ steps.cur.outputs.version }}" ]; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Replace version references
+        if: steps.cmp.outputs.update == 'true'
+        run: |
+          OLD="${{ steps.cur.outputs.version }}"
+          NEW="${{ steps.rel.outputs.version }}"
+          NEW_URL="${{ steps.rel.outputs.apk_url }}"
+          FILES="files/index.html softwares/index.html de-DE/files/index.html de-DE/softwares/index.html re-RU/files/index.html re-RU/softwares/index.html tr-TR/files/index.html tr-TR/softwares/index.html zh-CN/files/index.html zh-CN/softwares/index.html"
+          for f in $FILES; do
+            if [ -f "$f" ]; then
+              sed -i "s|https://github.com/BugeStudioTeam/Buge-Files/releases/download/[^/\"']*/app-release\.apk|${NEW_URL}|g" "$f"
+              sed -i "s|/storage/files/${OLD}/app-release\.apk|${NEW_URL}|g" "$f"
+              sed -i "s|${OLD}|${NEW}|g" "$f"
+            fi
+          done
+
+      - name: Remove legacy storage
+        if: steps.cmp.outputs.update == 'true'
+        run: |
+          rm -rf storage/files
+          mkdir -p storage
+
+      - name: Verify replacement
+        if: steps.cmp.outputs.update == 'true'
+        run: |
+          NEW="${{ steps.rel.outputs.version }}"
+          OLD="${{ steps.cur.outputs.version }}"
+          echo "Checking for leftover old version refs: $OLD"
+          if grep -rn "storage/files/${OLD}" . --include="*.html"; then
+            echo "WARNING: /storage/files/${OLD} still present"
+          fi
+          echo "Checking new URL is present:"
+          grep -rn "Buge-Files/releases/download/${NEW}/app-release.apk" . --include="*.html" | head -n3
+
+      - name: Commit and push
+        if: steps.cmp.outputs.update == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update Buge Files to ${{ steps.rel.outputs.version }}"
+          git push
