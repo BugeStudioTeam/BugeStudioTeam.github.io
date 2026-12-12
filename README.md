@@ -1,64 +1,55 @@
-# Buge Studio Website
+# Buge Studio website
 
-This repository contains the source of the official Buge Studio website, published at https://bugestudio.website. The site is a static collection of HTML, CSS and JavaScript files served by GitHub Pages. There is no build step, package manager or framework involved. Each page can be edited in place and becomes live once the change is pushed to the main branch.
+This is the source for [bugestudio.website](https://bugestudio.website), the home page for Buge Studio and the apps we ship. It's handwritten HTML, a shared stylesheet and a small JavaScript file. No framework, no bundler, no build step. Push to main and GitHub Pages serves the result a minute later. That's the entire deployment story, and it's deliberate. I've maintained sites where changing a phone number required a toolchain, and I didn't want to do that again.
 
-## Overview
+The site gives the apps one place to live. Release files, screenshots, download links and "how do I support this" questions were spread across chat threads and GitHub issues, so the site collects them: a page per app, an index of everything, a small open-source catalogue, and a thanks page for the people who translated or tested things. Most of it is still plain text, which is the point.
 
-Buge Studio builds focused, open tools for Android, Linux and Windows. The website is the public entry point for those tools. It introduces the studio, documents each application, shows screenshots, links to the latest release and explains how the work can be supported. The interface follows Material Design 3, with shared tokens for color, typography and shape so that pages stay consistent across the site.
+## What's here
 
-## Software
+Buge App Manager, Buge Files, Buge Code Integrator and Zynox (ZynoxAI) each get a landing page with the same set of things: what it does, a few feature cards, screenshots and a download button. The home page highlights the current products, the softwares page lists all of them, and Buge Store pulls an open-source app catalogue at runtime. Support has its own page, and the thanks page credits contributors. There's a custom 404 too, because the default one looked wrong next to everything else.
 
-- Buge App Manager is an Android tool for app and permission management. It works without root and relies on Shizuku for advanced operations.
-- Buge Files is an Android file manager built with Material Design 3 Expressive. It covers browsing, copying, moving, renaming, deleting and storage analysis.
-- Buge Code Integrator is an Android application that merges source files into a single text file. It includes a folder tree, filters, dark theme and automatic exclusion of build folders.
-- Zynox (ZynoxAI) is a cross-platform command line tool that turns natural language into files, folders and commands. It supports GPT, Gemini, Grok and DeepSeek and runs on Linux, macOS, Windows and Termux.
+## The languages are the messy part
 
-Each product has a dedicated landing page with a summary, feature cards, a screenshot gallery and download or GitHub links. A combined listing is available on the softwares page, and Buge Store provides an open-source app catalogue with search and dynamic loading.
+Five copies of everything: English at the root, then `de-DE`, `re-RU`, `tr-TR` and `zh-CN`. When a footer link changes, it changes five times. The release workflows also match the same patterns in each copy. This works, but translations drift. If a page changes and nobody updates the other four, the site quietly disagrees with itself. If you contribute, syncing the locales you can read is the most useful thing you can do.
 
-## Pages and content
+`re-RU` is an odd tag for Russian. It's been that way long enough that renaming it would break links people already share, so it stays.
 
-The English site lives at the repository root. The home page introduces the studio and highlights current products. The softwares page lists all applications. Dedicated pages cover each product, and the store page presents an open-source app catalogue. The support page describes donation options, the thanks page credits contributors, and a custom 404 page handles missing routes. The header, footer, theme control and social links are shared so navigation stays uniform across pages.
+## Downloads update themselves
 
-## Localization
+Nobody should hand-edit an APK URL every release, so two GitHub Actions workflows do it. `update-appmanager.yml` watches Buge-App-Manager and `update-files.yml` watches Buge-Files. Every hour, and on demand, they ask the GitHub API for the latest release, pull the version and the first `.apk` asset, and compare that with the version already in the HTML. If it moved, they rewrite the download URL and version strings across the pages and locales, delete the old build from `storage/`, and let the bot commit the change. It's a pile of `sed` over HTML, which is not elegant, but it beats stale links. It does assume the markup keeps its current shape, so a large refactor of the download block can quietly break the match.
 
-The site is available in five languages. English is served from the root, and translated copies live under `/de-DE` (German), `/re-RU` (Russian), `/tr-TR` (Turkish) and `/zh-CN` (Simplified Chinese). Each locale contains the full set of pages and follows the same asset layout. The language selector in the footer links directly between equivalent pages using absolute URLs on bugestudio.website. When a page changes, the matching files in every locale should be updated as well so the versions do not drift.
+## Theme
 
-## Theme and interface
+Styling is Material Design 3, driven by CSS custom properties so light, dark and the two higher-contrast variants share the same markup. Each page checks the system color scheme on load and starts dark when it should. One thing that isn't done: the theme you pick isn't remembered when you move to another page. Every page falls back to the system preference. It's a known rough edge I haven't gotten around to fixing.
 
-Styling is based on Material Design 3. Color roles are defined as CSS custom properties, which lets the light, dark and medium or high contrast variants share the same markup. On first load a short inline script checks the operating system color scheme and applies the dark theme when appropriate. The footer exposes a theme selector for the current page. Dropdown behavior, theme switching and language switching are implemented in a small shared script (`js/main.js`).
+## Support
 
-## Automated release tracking
+Donations run through Bitcoin (now the default), USDT on TRC20, WeChat Pay and Alipay, with QR codes and a copy button for the addresses. PayPal used to be listed. It isn't anymore, and the old button now lands on a short "this option was cancelled" page rather than a dead link. That's awkward, but it's honest.
 
-Two GitHub Actions workflows keep download links current without manual editing. `.github/workflows/update-appmanager.yml` tracks the Buge-App-Manager repository and `.github/workflows/update-files.yml` tracks Buge-Files. Both run every hour and can also be started manually through `workflow_dispatch`. Each workflow requests the latest release from the GitHub API, reads the version tag and the first `.apk` asset URL, and compares the version with the one currently written in the HTML. When the versions differ, it rewrites the download URL and version references across the relevant pages, including all locales and the home page, removes the old local build under `storage/`, verifies the result and commits the change as the GitHub Actions bot. The update-files workflow also updates the Buge Files card on the home page.
+## Running it locally
 
-## Running locally
-
-The site has no build dependency, so it can be opened directly in a browser or served by any static file server. Serving from the repository root is preferred so that relative asset paths resolve correctly. For example:
+There's nothing to install. Open `index.html`, or serve the root so relative paths behave:
 
 ```
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. Absolute links to https://bugestudio.website and GitHub releases keep pointing to the production services while running locally.
+Then go to http://localhost:8000. Links to bugestudio.website and GitHub still point at the live services, so a few things will be external.
 
-## Deployment
+## Known rough edges
 
-The site is deployed with GitHub Pages from the main branch. The custom domain is configured through the `CNAME` file (bugestudio.website). A push to main publishes the changes. The release workflows also push commits to main, so the repository must allow write access for GitHub Actions. HTTPS should be enforced in the repository's Pages settings.
-
-## Contributing
-
-Issues and pull requests are welcome. Keep changes consistent with the existing markup and stylesheet, and update every language variant that a change affects. Avoid hard-coding values managed by the release workflows, such as APK URLs and version numbers, and keep absolute links on bugestudio.website. When adding a product page, mirror the existing layout and include the page in the softwares listing and, where relevant, in the localized trees.
+- Theme selection isn't persisted across pages.
+- Translations drift, and not every locale gets every new detail at the same time.
+- The release workflows depend on `sed` matching the current HTML. Refactors can break them silently.
+- Buge Store builds its list at runtime; if that data source is down, the page shows nothing useful.
+- Everything is duplicated per locale. That's the tradeoff for having no build step.
 
 ## Contact
 
-Email: CreepyNightmares@proton.me, buge@bugestudio.website
+Email: CreepyNightmares@proton.me and buge@bugestudio.website.
 
 Telegram: https://t.me/bugestudio
 
-Website: https://bugestudio.website
+Code and issues: https://github.com/BugeStudioTeam
 
-GitHub: https://github.com/BugeStudioTeam
-
-## Rights
-
-The site content and the Buge Studio name and marks belong to Buge Studio. Product names and third-party trademarks remain the property of their respective owners.
+Maintained by Buge Studio. If something is broken, an issue or an email both reach us.
