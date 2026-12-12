@@ -264,7 +264,8 @@
 
     <section>
       <div class="support-tabs">
-        <div class="support-tab active" id="tab-usdt" onclick="switchTab('usdt')">USDT (TRC20)</div>
+        <div class="support-tab active" id="tab-bitcoin" onclick="switchTab('bitcoin')">Bitcoin</div>
+        <div class="support-tab" id="tab-usdt" onclick="switchTab('usdt')">USDT (TRC20)</div>
         <div class="support-tab" id="tab-paypal" onclick="switchTab('paypal')">PayPal</div>
         <div class="support-tab" id="tab-wechat" onclick="switchTab('wechat')">WeChatPay</div>
         <div class="support-tab" id="tab-alipay" onclick="switchTab('alipay')">Alipay</div>
@@ -418,33 +419,27 @@
 
   <script>
     const USDT_ADDRESS = "TWqDc7njqvULm98EAeeMiySWv1sXR8JidC";
+    const BTC_ADDRESS = "bc1qjpq78kl7yhfdzny5lf9rlhe9j7jtlmjcgur7v4";
 
-    function copyAddress() {
-      const address = USDT_ADDRESS;
-      
-      // Use the Clipboard API to write without selecting text
-      navigator.clipboard.writeText(address).then(() => {
-        const btn = document.getElementById('copyAddressBtn');
+    function copyText(address, btnId, copiedLabel, errorMsg) {
+      const showCopied = (btn) => {
         const iconSpan = btn.querySelector('.material-symbols-outlined');
         const textSpan = btn.querySelector('.copy-text');
-        
-        // Save original text
         const originalText = textSpan.textContent;
-        
-        // Update to copied state
         iconSpan.textContent = 'check';
-        textSpan.textContent = 'Copied!';
+        textSpan.textContent = copiedLabel;
         btn.classList.add('copied');
-        
-        // Reset after 2 seconds
         setTimeout(() => {
           iconSpan.textContent = 'content_copy';
           textSpan.textContent = originalText;
           btn.classList.remove('copied');
         }, 2000);
+      };
+
+      navigator.clipboard.writeText(address).then(() => {
+        showCopied(document.getElementById(btnId));
       }).catch(err => {
         console.error('Failed to copy: ', err);
-        // Fallback: try the old method
         try {
           const textarea = document.createElement('textarea');
           textarea.value = address;
@@ -455,23 +450,19 @@
           textarea.select();
           document.execCommand('copy');
           document.body.removeChild(textarea);
-          // Show feedback
-          const btn = document.getElementById('copyAddressBtn');
-          const iconSpan = btn.querySelector('.material-symbols-outlined');
-          const textSpan = btn.querySelector('.copy-text');
-          const originalText = textSpan.textContent;
-          iconSpan.textContent = 'check';
-          textSpan.textContent = 'Copied!';
-          btn.classList.add('copied');
-          setTimeout(() => {
-            iconSpan.textContent = 'content_copy';
-            textSpan.textContent = originalText;
-            btn.classList.remove('copied');
-          }, 2000);
+          showCopied(document.getElementById(btnId));
         } catch (e) {
-          alert('Unable to copy. Please select and copy the address manually.');
+          alert(errorMsg);
         }
       });
+    }
+
+    function copyAddress() {
+      copyText(USDT_ADDRESS, 'copyAddressBtn', 'Copied!', 'Unable to copy. Please select and copy the address manually.');
+    }
+
+    function copyBtcAddress() {
+      copyText(BTC_ADDRESS, 'copyBtcAddressBtn', 'Copied!', 'Unable to copy. Please select and copy the address manually.');
     }
 
     function switchTab(type) {
@@ -480,7 +471,36 @@
 
       const panel = document.getElementById('panel-content');
 
-      if (type === 'usdt') {
+      if (type === 'bitcoin') {
+        panel.innerHTML = `
+          <div class="software-header">
+            <div class="software-title">
+              <span class="material-symbols-outlined" style="font-size: 2rem; color: var(--md-sys-color-primary);">currency_bitcoin</span>
+              <h3>Bitcoin</h3>
+            </div>
+            <span class="badge">Crypto</span>
+          </div>
+          <p class="software-desc" style="font-size: 1rem; margin-top: 0.5rem;">
+            Send Bitcoin (BTC) to the address below
+          </p>
+
+          <div style="margin-top: 1.5rem; display: flex; justify-content: center;">
+            <div style="background-color: #ffffff; padding: 16px; border-radius: 28px; display: inline-flex; justify-content: center; align-items: center;">
+              <img src="btc_qr.png" alt="Bitcoin QR Code" style="width: 200px; height: 200px; display: block; border-radius: 16px; object-fit: contain;" />
+            </div>
+          </div>
+          <div style="margin-top: 0.75rem; text-align: center;">
+            <div class="usdt-address-label">Address:</div>
+            <div class="usdt-address">
+              <span style="font-family: 'JetBrains Mono', monospace; word-break: break-all; user-select: all;">${BTC_ADDRESS}</span>
+              <button class="copy-btn-sm" id="copyBtcAddressBtn" onclick="copyBtcAddress()">
+                <span class="material-symbols-outlined">content_copy</span>
+                <span class="copy-text">Copy</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (type === 'usdt') {
         panel.innerHTML = `
           <div class="software-header">
             <div class="software-title">
@@ -599,8 +619,8 @@
       window.location.href = 'https://bugestudio.website/support/paypal-disabled';
     }
 
-    // Default to USDT
-    switchTab('usdt');
+    // Default to Bitcoin
+    switchTab('bitcoin');
   </script>
   <script src="js/main.js"></script>
 </body>
