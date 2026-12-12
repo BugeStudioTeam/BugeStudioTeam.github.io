@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      if (!window.matchMedia || !window.matchMedia('(prefers-color-scheme: dark)').matches) return;
+      document.documentElement.className = 'dark';
+      document.addEventListener('DOMContentLoaded', function () {
+        var container = document.getElementById('themeDropdownContainer');
+        if (!container) return;
+        var valueEl = document.getElementById('selectedThemeText');
+        var darkItem = null;
+        container.querySelectorAll('.md3-menu-item').forEach(function (el) {
+          var handler = el.getAttribute('onclick') || '';
+          if (handler.indexOf("selectTheme('dark',") !== -1) darkItem = el;
+          el.classList.remove('selected');
+        });
+        if (!darkItem) return;
+        darkItem.classList.add('selected');
+        if (valueEl) {
+          var labelEl = darkItem.querySelector('span');
+          if (labelEl) valueEl.textContent = labelEl.textContent;
+        }
+      });
+    })();
+  </script>
+
+  <title>Sponsorship Option Unavailable - Buge Studio</title>
+
+  <link rel="icon" href="../icon.png" type="image/png" />
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+
+  <link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+
+  <main class="container">
+
+    <header class="hero">
+      <span class="material-symbols-outlined" style="font-size: 9rem; line-height: 1; color: #1a73e8;">front_hand</span>
+      <h1>Sponsorship Option Unavailable</h1>
+
+      <div class="hero-pills">
+        <span class="m3-pill">
+          <span class="material-symbols-outlined">volunteer_activism</span>
+          Donation
+        </span>
+      </div>
+
+      <div class="wavy-line"></div>
+
+      <p class="hero-subtitle">PayPal donations have been discontinued</p>
+      <p class="hero-desc">We are sorry, but due to certain reasons this sponsorship method has been cancelled. Thank you for your kindness, and please try another sponsorship method.</p>
+
+      <a href="https://bugestudio.website/support/" class="btn btn-filled">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to Support
+      </a>
+    </header>
+
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="copyright">
+        © 2026 Buge Studio
+      </div>
+
+      <div class="footer-controls">
+
+        <div class="md3-dropdown-container" id="themeDropdownContainer">
+          <div class="md3-dropdown-trigger" onclick="toggleDropdown('themeDropdownContainer')">
+            <div class="md3-dropdown-info">
+              <span class="md3-dropdown-label">Theme</span>
+              <span class="md3-dropdown-value" id="selectedThemeText">Light</span>
+            </div>
+            <span class="material-symbols-outlined md3-dropdown-icon">arrow_drop_down</span>
+          </div>
+
+          <div class="md3-dropdown-menu">
+            <div class="md3-menu-item selected" onclick="selectTheme('light', 'Light', this)">
+              <span>Light</span>
+              <span class="material-symbols-outlined check-icon">check</span>
+            </div>
+            <div class="md3-menu-item" onclick="selectTheme('light-medium-contrast', 'Light (Medium)', this)">
+              <span>Light (Medium)</span>
+              <span class="material-symbols-outlined check-icon">check</span>
+            </div>
+            <div class="md3-menu-item" onclick="selectTheme('light-high-contrast', 'Light (High)', this)">
+              <span>Light (High)</span>
+              <span class="material-symbols-outlined check-icon">check</span>
+            </div>
+            <div class="md3-menu-item" onclick="selectTheme('dark', 'Dark', this)">
+              <span>Dark</span>
+              <span class="material-symbols-outlined check-icon">check</span>
+            </div>
+            <div class="md3-menu-item" onclick="selectTheme('dark-medium-contrast', 'Dark (Medium)', this)">
+              <span>Dark (Medium)</span>
+              <span class="material-symbols-outlined check-icon">check</span>
+            </div>
+            <div class="md3-menu-item" onclick="selectTheme('dark-high-contrast', 'Dark (High)', this)">
+              <span>Dark (High)</span>
+              <span class="material-symbols-outlined check-icon">check</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
